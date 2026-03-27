@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wildlife Worlds Image + Video Prompt Generator</title>
+  <style>
+    :root{
+      --bg:#0c1412;
+      --panel:#13201d;
+      --panel-2:#1a2b27;
+      --soft:#223833;
+      --line:#35544d;
+      --text:#eef8f4;
+      --muted:#b8d1c8;
+      --accent:#74d7a7;
+      --accent-2:#ffd27a;
+      --danger:#ff8f8f;
+      --shadow:0 10px 30px rgba(0,0,0,.28);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#0b1210 0%, #10201c 100%);
+      color:var(--text);
+      line-height:1.45;
+    }
+    .wrap{
+      max-width:1300px;
+      margin:0 auto;
+      padding:28px 18px 40px;
+    }
+    .card{
+      background:linear-gradient(180deg,var(--panel) 0%, var(--panel-2) 100%);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+      margin-bottom:18px;
+    }
+    h1,h2,h3{
+      margin:0 0 12px;
+      line-height:1.2;
+    }
+    h1{
+      font-size:32px;
+      color:#ffffff;
+    }
+    h2{
+      font-size:22px;
+      color:var(--accent);
+    }
+    h3{
+      font-size:17px;
+      color:var(--accent-2);
+    }
+    p{
+      margin:0 0 10px;
+      color:var(--muted);
+    }
+    .intro-strong{
+      color:#fff;
+      font-weight:700;
+    }
+    .formula{
+      background:#0f1916;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      color:#e8f7f1;
+      font-size:15px;
+      white-space:pre-wrap;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:16px;
+    }
+    .field{
+      background:rgba(255,255,255,.02);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+    }
+    .field label{
+      display:block;
+      font-size:14px;
+      font-weight:700;
+      margin-bottom:8px;
+      color:#fff;
+    }
+    .hint{
+      display:block;
+      font-size:12px;
+      color:#9fc0b5;
+      margin-top:6px;
+    }
+    input[type="text"], textarea, select{
+      width:100%;
+      background:#0b1412;
+      color:var(--text);
+      border:1px solid #45635c;
+      border-radius:12px;
+      padding:11px 12px;
+      font-size:14px;
+      outline:none;
+    }
+    textarea{
+      min-height:92px;
+      resize:vertical;
+    }
+    .multi{
+      min-height:130px;
+    }
+    .controls{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+    button{
+      border:none;
+      border-radius:12px;
+      padding:12px 16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s ease;
+      box-shadow:var(--shadow);
+    }
+    button:hover{transform:translateY(-1px)}
+    .btn-main{background:var(--accent); color:#082117;}
+    .btn-alt{background:#27423b; color:#effaf6;}
+    .btn-gold{background:var(--accent-2); color:#2a1a00;}
+    .btn-danger{background:var(--danger); color:#2f0909;}
+    .btn-purple{background:#9d86ff; color:#140c37;}
+    .btn-blue{background:#83c8ff; color:#06233d;}
+    .preset-bar{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(0,1fr));
+      gap:10px;
+    }
+    .preset-btn{
+      width:100%;
+      background:#20352f;
+      color:#effaf6;
+      border:1px solid #3f635a;
+      padding:12px;
+      border-radius:12px;
+      font-size:13px;
+      font-weight:700;
+    }
+    .tips ul{
+      margin:8px 0 0 18px;
+      color:var(--muted);
+    }
+    .output-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .output-box{
+      width:100%;
+      min-height:260px;
+      background:#07100e;
+      border:1px solid #48695f;
+      border-radius:16px;
+      padding:14px;
+      color:#f2fffa;
+      font-size:15px;
+    }
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+    .pill{
+      background:#243d36;
+      border:1px solid #40635a;
+      color:#eaf9f3;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+    }
+    .footer{
+      text-align:center;
+      color:#b7cfc6;
+      font-size:13px;
+      padding-top:8px;
+    }
+    .small{
+      font-size:13px;
+      color:#b9d2c8;
+    }
+    @media (max-width: 980px){
+      .grid,.preset-bar,.output-grid{grid-template-columns:1fr 1fr;}
+    }
+    @media (max-width: 680px){
+      .grid,.preset-bar,.output-grid{grid-template-columns:1fr;}
+      h1{font-size:28px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- 1. Generator Title -->
+    <div class="card">
+      <h1><strong>Wildlife Worlds Image + Video Prompt Generator</strong></h1>
+      <p class="intro-strong">Build cinematic wildlife, biome, ecosystem, and environmental fantasy image prompts and video prompts from your uploaded image style.</p>
+    </div>
+
+    <!-- 2. Short Intro -->
+    <div class="card">
+      <h2>Short Intro</h2>
+      <p>This generator is based on the visual language in your sample images: ultra-detailed wildlife scenes, fantasy realism, environmental storytelling, glowing atmosphere, layered ecosystems, split-view compositions, symbolic Earth themes, and premium polished digital art.</p>
+      <p>You can now generate both image prompts and video prompts from the same controls, then copy whichever one you want to use.</p>
+    </div>
+
+    <!-- 3. Preset Directions -->
+    <div class="card">
+      <h2>Preset Directions</h2>
+      <p>Select a preset to auto-fill the generator with a strong nature concept, then edit any dropdowns or custom fields to make it your own.</p>
+      <p>Use the multi-select boxes to combine wildlife, environmental details, lighting styles, textures, and motion cues. Add custom details under each section for richer results.</p>
+    </div>
+
+    <!-- 4. Presets -->
+    <div class="card">
+      <h2>Presets</h2>
+      <div class="preset-bar">
+        <button class="preset-btn" onclick="applyPreset('rainforestPredator')">Rainforest Predator</button>
+        <button class="preset-btn" onclick="applyPreset('jungleWaterfall')">Jungle Waterfall Jaguar</button>
+        <button class="preset-btn" onclick="applyPreset('sunsetWetland')">Sunset Wetland Birds</button>
+        <button class="preset-btn" onclick="applyPreset('planetWildlife')">Planet Wildlife Collage</button>
+        <button class="preset-btn" onclick="applyPreset('ecosystemJars')">Ecosystem Jars</button>
+        <button class="preset-btn" onclick="applyPreset('splitWetland')">Split Wetland Otter</button>
+        <button class="preset-btn" onclick="applyPreset('fourBiomes')">Four Biomes Panel</button>
+        <button class="preset-btn" onclick="applyPreset('panoramaBiomes')">Panorama Biomes</button>
+        <button class="preset-btn" onclick="applyPreset('elementalGuardian')">Elemental Nature Guardian</button>
+        <button class="preset-btn" onclick="applyPreset('arcticSplit')">Arctic Split World</button>
+      </div>
+    </div>
+
+    <!-- 5. Prompt Formula or Base Formula -->
+    <div class="card">
+      <h2>Prompt Formula or Base Formula</h2>
+      <div class="formula">Image Prompt Formula:
+Create an ultra-detailed cinematic [scene type] featuring [main subject] in [primary biome], surrounded by [supporting wildlife]. Include [foreground details], [midground action], and [background landscape feature]. Use [lighting style] to create [mood]. Compose the image with [composition type] and emphasize [textures/materials]. Color palette: [dominant colors]. Style: fantasy realism, photoreal texture, polished digital painting, environmental storytelling, premium wildlife art.
+
+Video Prompt Formula:
+Create an ultra-detailed cinematic [scene type] video featuring [main subject] in [primary biome], surrounded by [supporting wildlife]. Include [foreground details], [midground action], and [background landscape feature]. Use [lighting style] to create [mood]. Compose the scene with [composition type], emphasize [textures/materials], and add [motion style], [camera movement], [pace], [shot duration], and [ending beat]. Style: fantasy realism, photoreal texture, polished digital painting, environmental storytelling, premium wildlife cinema.</div>
+    </div>
+
+    <!-- 6. Best Results -->
+    <div class="card tips">
+      <h2>Best Results</h2>
+      <ul>
+        <li>Use one focal animal or symbolic subject and 2 to 5 supporting creatures for cleaner image and video results.</li>
+        <li>Choose details that match the habitat unless you want an intentional surreal biome blend.</li>
+        <li>For video, pair cinematic lighting with camera movement, water movement, drifting mist, and natural wildlife behavior.</li>
+        <li>For image, focus on composition, lighting, texture, and environmental storytelling.</li>
+      </ul>
+    </div>
+
+    <!-- 7. Quick Quality Tips -->
+    <div class="card tips">
+      <h2>Quick Quality Tips</h2>
+      <ul>
+        <li>Add foreground, midground, and background for stronger depth.</li>
+        <li>Use texture words like wet fur, reflective water, mossy bark, icy mist, coral detail, glowing feathers.</li>
+        <li>For dramatic scenes, choose volumetric light, low-angle perspective, and atmospheric haze.</li>
+        <li>For peaceful scenes, choose gentle camera drift, soft light bloom, calm reflections, and graceful animal motion.</li>
+      </ul>
+    </div>
+
+    <!-- 8. Main Controls and Dropdown Sections -->
+    <div class="card">
+      <h2>Main Controls and Dropdown Sections</h2>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="sceneType">Scene Type</label>
+          <select id="sceneType">
+            <option>cinematic wildlife scene</option>
+            <option>environmental fantasy artwork</option>
+            <option>photoreal nature illustration</option>
+            <option>split-view ecosystem scene</option>
+            <option>mythic nature portrait</option>
+            <option>multi-biome panorama</option>
+            <option>surreal symbolic wildlife collage</option>
+            <option>four-panel biome artwork</option>
+            <option>fantasy realism poster scene</option>
+            <option>eco-storytelling concept art</option>
+            <option>fine-art wildlife painting</option>
+            <option>documentary-inspired nature artwork</option>
+            <option>surreal biome montage</option>
+            <option>dreamlike environmental portrait</option>
+            <option>epic conservation poster</option>
+            <option>magical ecosystem tableau</option>
+            <option>luxury collectible wildlife print</option>
+            <option>immersive biome cross-section scene</option>
+            <option>celestial wildlife vision</option>
+            <option>storybook wilderness illustration</option>
+            <option>hyper-detailed animal kingdom artwork</option>
+            <option>symbolic Earth guardian composition</option>
+            <option>split-level aquatic habitat scene</option>
+            <option>cinematic landscape wildlife panorama</option>
+            <option>fantasy natural history illustration</option>
+            <option>mythic ecosystem fusion artwork</option>
+            <option>editorial wildlife cover art</option>
+            <option>museum-quality nature concept piece</option>
+            <option>vertical fantasy wildlife poster</option>
+            <option>biodiversity celebration artwork</option>
+          </select>
+          <input type="text" id="sceneTypeCustom" placeholder="Custom scene type" />
+        </div>
+
+        <div class="field">
+          <label for="mainSubject">Main Subject</label>
+          <select id="mainSubject">
+            <option>black panther</option>
+            <option>jaguar</option>
+            <option>wolf</option>
+            <option>polar bear</option>
+            <option>otter</option>
+            <option>whale</option>
+            <option>crane</option>
+            <option>sea turtle</option>
+            <option>Earth as symbolic focal point</option>
+            <option>elemental nature guardian</option>
+            <option>snow leopard</option>
+            <option>bald eagle</option>
+            <option>red fox</option>
+            <option>great white shark</option>
+            <option>orca</option>
+            <option>elephant</option>
+            <option>lion</option>
+            <option>tiger</option>
+            <option>leopard</option>
+            <option>grizzly bear</option>
+            <option>moose</option>
+            <option>stag</option>
+            <option>owl</option>
+            <option>toucan</option>
+            <option>macaw</option>
+            <option>octopus</option>
+            <option>dolphin</option>
+            <option>camel</option>
+            <option>heron</option>
+            <option>arctic fox</option>
+          </select>
+          <input type="text" id="mainSubjectCustom" placeholder="Custom main subject" />
+        </div>
+
+        <div class="field">
+          <label for="primaryBiome">Primary Biome</label>
+          <select id="primaryBiome">
+            <option>rainforest</option>
+            <option>jungle waterfall basin</option>
+            <option>wetland marsh</option>
+            <option>Arctic sea ice</option>
+            <option>coral reef coastline</option>
+            <option>desert canyon</option>
+            <option>alpine lake</option>
+            <option>mixed ecosystems</option>
+            <option>planetary wildlife collage</option>
+            <option>cosmic environmental realm</option>
+            <option>temperate forest</option>
+            <option>boreal forest</option>
+            <option>mangrove swamp</option>
+            <option>savanna grassland</option>
+            <option>mountain valley</option>
+            <option>glacial fjord</option>
+            <option>river delta</option>
+            <option>open tundra</option>
+            <option>deep ocean</option>
+            <option>kelp forest</option>
+            <option>red rock desert plateau</option>
+            <option>misty highlands</option>
+            <option>coastal cliffs</option>
+            <option>frozen lagoon</option>
+            <option>volcanic island</option>
+            <option>lush bamboo forest</option>
+            <option>canyon oasis</option>
+            <option>moonlit woodland</option>
+            <option>tropical lagoon</option>
+            <option>subarctic shoreline</option>
+          </select>
+          <input type="text" id="primaryBiomeCustom" placeholder="Custom biome" />
+        </div>
+
+        <div class="field">
+          <label for="supportingWildlife">Supporting Wildlife (multi-select)</label>
+          <select id="supportingWildlife" class="multi" multiple>
+            <option>macaws</option>
+            <option>monkeys</option>
+            <option>butterflies</option>
+            <option>eagle</option>
+            <option>heron</option>
+            <option>ducks</option>
+            <option>fish</option>
+            <option>frog</option>
+            <option>seals</option>
+            <option>polar bears</option>
+            <option>elephant</option>
+            <option>lion</option>
+            <option>deer</option>
+            <option>camel</option>
+            <option>wolf</option>
+            <option>sea turtle</option>
+            <option>octopus</option>
+            <option>whale</option>
+            <option>fox</option>
+            <option>toucan</option>
+            <option>jellyfish</option>
+            <option>dolphins</option>
+            <option>otters</option>
+            <option>penguins</option>
+            <option>snowy owls</option>
+            <option>flamingos</option>
+            <option>dragonflies</option>
+            <option>hummingbirds</option>
+            <option>crocodiles</option>
+            <option>lizards</option>
+            <option>coral fish</option>
+            <option>reef sharks</option>
+            <option>stingrays</option>
+            <option>parrots</option>
+            <option>ravens</option>
+            <option>elk</option>
+            <option>bison</option>
+            <option>moose</option>
+            <option>beavers</option>
+            <option>cranes</option>
+          </select>
+          <input type="text" id="supportingWildlifeCustom" placeholder="Custom supporting wildlife, comma separated" />
+          <span class="hint">Hold Ctrl or Command to select multiple options.</span>
+        </div>
+
+        <div class="field">
+          <label for="foreground">Foreground Detail</label>
+          <select id="foreground">
+            <option>moss-covered branch</option>
+            <option>shoreline rocks and roots</option>
+            <option>reflective shallow water</option>
+            <option>coral and reef edge</option>
+            <option>floating sea ice</option>
+            <option>desert stones and cactus</option>
+            <option>wet grasses and reeds</option>
+            <option>glass jars on a natural ledge</option>
+            <option>flowered riverbank</option>
+            <option>misty cliff edge</option>
+            <option>fallen log covered in moss</option>
+            <option>crystal-clear tide pool</option>
+            <option>snow-dusted rocks</option>
+            <option>wildflowers and ferns</option>
+            <option>muddy riverbank tracks</option>
+            <option>driftwood and shells</option>
+            <option>golden dune ripples</option>
+            <option>glowing mushrooms and roots</option>
+            <option>ice crystals and frost</option>
+            <option>sunlit grasses and seed heads</option>
+            <option>submerged stones and pebbles</option>
+            <option>lush jungle leaves</option>
+            <option>cattails and lily pads</option>
+            <option>desert blooms and succulents</option>
+            <option>mangrove roots in clear water</option>
+            <option>coral shelves and sea fans</option>
+            <option>weathered canyon boulders</option>
+            <option>fallen feathers and bark</option>
+            <option>misty stream bank</option>
+            <option>aurora-lit snowy ridge</option>
+          </select>
+          <input type="text" id="foregroundCustom" placeholder="Custom foreground detail" />
+        </div>
+
+        <div class="field">
+          <label for="midground">Midground Action</label>
+          <select id="midground">
+            <option>flying birds crossing the light</option>
+            <option>animal moving toward the viewer</option>
+            <option>waterfall pouring into a calm basin</option>
+            <option>animals gathered around the habitat</option>
+            <option>otter swimming beneath the surface</option>
+            <option>camel caravan crossing warm dunes</option>
+            <option>whale gliding underwater</option>
+            <option>floating mist and drifting butterflies</option>
+            <option>split-view transition between above and below water</option>
+            <option>symbolic wildlife orbiting Earth</option>
+            <option>pack of wolves moving through fog</option>
+            <option>fish darting through coral light</option>
+            <option>heron lifting from the reeds</option>
+            <option>jaguar pausing at the waterline</option>
+            <option>polar bear crossing broken ice</option>
+            <option>fox watching from the ridge</option>
+            <option>birds circling above a canyon</option>
+            <option>deer drinking from a still lake</option>
+            <option>sea turtles gliding through blue water</option>
+            <option>butterflies drifting over wildflowers</option>
+            <option>storm clouds rolling beyond the valley</option>
+            <option>sun rays breaking through dense canopy</option>
+            <option>octopus spreading through reef shadows</option>
+            <option>eagle soaring across the mountains</option>
+            <option>penguins sliding toward the shoreline</option>
+            <option>elk crossing a misty river</option>
+            <option>whale breaching near floating ice</option>
+            <option>shoal of fish circling beneath the surface</option>
+            <option>monkeys climbing vines above the trail</option>
+            <option>aurora shimmering over distant peaks</option>
+          </select>
+          <input type="text" id="midgroundCustom" placeholder="Custom midground action" />
+        </div>
+
+        <div class="field">
+          <label for="background">Background Landscape</label>
+          <select id="background">
+            <option>misty jungle waterfall</option>
+            <option>cloud-wrapped cliffs</option>
+            <option>sunset marsh tree line</option>
+            <option>towering glacier walls</option>
+            <option>distant mountains</option>
+            <option>glowing sky and aurora</option>
+            <option>desert canyon walls</option>
+            <option>open ocean horizon</option>
+            <option>lush forest canopy</option>
+            <option>cosmic night sky</option>
+            <option>fog-covered alpine peaks</option>
+            <option>golden savanna horizon</option>
+            <option>moonlit woodland silhouettes</option>
+            <option>stormy arctic skyline</option>
+            <option>misty red rock mesas</option>
+            <option>sunlit tropical cliffs</option>
+            <option>reef drop-off into deep blue</option>
+            <option>glimmering frozen sea</option>
+            <option>rolling wetlands under pastel sky</option>
+            <option>rain-drenched jungle canopy layers</option>
+            <option>glowing volcanic ridges</option>
+            <option>distant waterfall valley</option>
+            <option>pine forest beneath snowy mountains</option>
+            <option>aurora-lit polar mountains</option>
+            <option>golden desert sunset horizon</option>
+            <option>starlit sky with nebula haze</option>
+            <option>coastal cliffs with crashing surf</option>
+            <option>misty lake and cedar shore</option>
+            <option>lush canyon oasis in the distance</option>
+            <option>shimmering celestial clouds</option>
+          </select>
+          <input type="text" id="backgroundCustom" placeholder="Custom background feature" />
+        </div>
+
+        <div class="field">
+          <label for="lighting">Lighting Style (multi-select)</label>
+          <select id="lighting" class="multi" multiple>
+            <option>golden hour sunlight</option>
+            <option>sunrise glow</option>
+            <option>sunset glow</option>
+            <option>volumetric jungle rays</option>
+            <option>soft Arctic light</option>
+            <option>underwater sunbeams</option>
+            <option>mist-filtered light</option>
+            <option>celestial glow</option>
+            <option>backlit feathers and fur</option>
+            <option>high-contrast dramatic light</option>
+            <option>soft overcast realism</option>
+            <option>moonlit blue hour glow</option>
+            <option>aurora illumination</option>
+            <option>stormbreak sunlight</option>
+            <option>subsurface caustic lighting</option>
+            <option>rim light on fur and feathers</option>
+            <option>hazy dawn atmosphere</option>
+            <option>twilight ambient glow</option>
+            <option>sun shafts through canyon dust</option>
+            <option>radiant cloud-filtered light</option>
+            <option>sparkling water reflections</option>
+            <option>crisp winter daylight</option>
+            <option>ethereal fantasy bloom</option>
+            <option>deep forest dappled sunlight</option>
+            <option>frost-lit horizon glow</option>
+            <option>warm firelike sunset flare</option>
+            <option>silvery night reflections</option>
+            <option>dramatic eclipse-like glow</option>
+            <option>luminous mist and spray</option>
+            <option>clear midday natural light</option>
+          </select>
+          <input type="text" id="lightingCustom" placeholder="Custom lighting style, comma separated" />
+        </div>
+
+        <div class="field">
+          <label for="mood">Mood</label>
+          <select id="mood">
+            <option>majestic and awe-filled</option>
+            <option>peaceful and meditative</option>
+            <option>dramatic and immersive</option>
+            <option>mystical and symbolic</option>
+            <option>serene and reflective</option>
+            <option>wild and untamed</option>
+            <option>dreamlike and biodiverse</option>
+            <option>epic and mythic</option>
+            <option>tranquil natural grandeur</option>
+            <option>powerful environmental storytelling</option>
+            <option>quiet and contemplative</option>
+            <option>electrifying and cinematic</option>
+            <option>reverent and spiritual</option>
+            <option>mysterious and atmospheric</option>
+            <option>hopeful and inspiring</option>
+            <option>lush and life-filled</option>
+            <option>solemn and majestic</option>
+            <option>adventurous and expansive</option>
+            <option>timeless and poetic</option>
+            <option>primal and intense</option>
+            <option>calm and luminous</option>
+            <option>heroic and symbolic</option>
+            <option>enchanted and surreal</option>
+            <option>pure and untouched</option>
+            <option>vibrant and celebratory</option>
+            <option>haunting and beautiful</option>
+            <option>rich and immersive</option>
+            <option>gentle and restorative</option>
+            <option>grand and otherworldly</option>
+            <option>breathtaking and cinematic</option>
+          </select>
+          <input type="text" id="moodCustom" placeholder="Custom mood" />
+        </div>
+
+        <div class="field">
+          <label for="composition">Composition Type</label>
+          <select id="composition">
+            <option>low-angle cinematic depth</option>
+            <option>close-up dramatic perspective</option>
+            <option>wide landscape framing</option>
+            <option>split above-and-below water cross-section</option>
+            <option>centered symbolic composition</option>
+            <option>vertical poster framing</option>
+            <option>multi-panel layout</option>
+            <option>panoramic ecosystem blend</option>
+            <option>layered environmental storytelling</option>
+            <option>balanced fine-art nature composition</option>
+            <option>rule-of-thirds wildlife framing</option>
+            <option>symmetrical hero composition</option>
+            <option>dynamic diagonal movement</option>
+            <option>foreground-to-background depth stack</option>
+            <option>bird's-eye environmental overview</option>
+            <option>immersive eye-level perspective</option>
+            <option>wide cinematic vista</option>
+            <option>tight portrait crop with habitat detail</option>
+            <option>triptych-inspired arrangement</option>
+            <option>floating collage composition</option>
+            <option>spiraling symbolic flow</option>
+            <option>epic poster-style silhouette</option>
+            <option>cross-section habitat cutaway</option>
+            <option>over-under split-shot composition</option>
+            <option>storybook page spread layout</option>
+            <option>hero subject with orbiting elements</option>
+            <option>deep tunnel perspective through foliage</option>
+            <option>serene central horizon alignment</option>
+            <option>stacked biome transition composition</option>
+            <option>monumental vertical environmental portrait</option>
+          </select>
+          <input type="text" id="compositionCustom" placeholder="Custom composition type" />
+        </div>
+
+        <div class="field">
+          <label for="textures">Textures and Materials (multi-select)</label>
+          <select id="textures" class="multi" multiple>
+            <option>wet fur detail</option>
+            <option>glossy feathers</option>
+            <option>reflective water</option>
+            <option>mossy bark</option>
+            <option>dense foliage</option>
+            <option>glass clarity</option>
+            <option>coral texture</option>
+            <option>rippling sand</option>
+            <option>icy surfaces</option>
+            <option>mist and spray</option>
+            <option>weathered rock</option>
+            <option>soft bird plumage</option>
+            <option>snow crystals</option>
+            <option>frosted fur edges</option>
+            <option>sunlit scales</option>
+            <option>translucent water caustics</option>
+            <option>driftwood grain</option>
+            <option>velvety petals and leaves</option>
+            <option>wet stone sheen</option>
+            <option>feather barbs in detail</option>
+            <option>cactus spines and dry bark</option>
+            <option>lush fern textures</option>
+            <option>mud and river silt</option>
+            <option>smooth glass reflections</option>
+            <option>bubble trails underwater</option>
+            <option>aurora haze</option>
+            <option>fine mist particles</option>
+            <option>rugged cliff textures</option>
+            <option>clear ice transparency</option>
+            <option>glowing pollen and dust</option>
+          </select>
+          <input type="text" id="texturesCustom" placeholder="Custom textures, comma separated" />
+        </div>
+
+        <div class="field">
+          <label for="palette">Color Palette</label>
+          <select id="palette">
+            <option>emerald green, deep black, scarlet red, and gold</option>
+            <option>lush green, aqua water, stone gray, and warm amber</option>
+            <option>orange, peach, gold, and soft brown</option>
+            <option>icy blue, white, silver, and pale gold</option>
+            <option>desert gold, rust, sand, and sunset orange</option>
+            <option>ocean blue, coral orange, turquoise, and sea green</option>
+            <option>earth tones, forest green, sky blue, and cream</option>
+            <option>cosmic navy, aurora green, icy white, and ember orange</option>
+            <option>vivid multi-biome spectrum</option>
+            <option>soft natural documentary tones with fantasy polish</option>
+            <option>deep teal, moss green, and bronze</option>
+            <option>rose gold, lavender, and twilight blue</option>
+            <option>glacier blue, charcoal, and pearl white</option>
+            <option>sunlit amber, olive, and river jade</option>
+            <option>midnight blue, silver, and electric cyan</option>
+            <option>lush rainforest greens with tropical reds</option>
+            <option>mist gray, pine green, and warm beige</option>
+            <option>coral pink, sapphire, and seafoam</option>
+            <option>sandstone, terracotta, and pale yellow</option>
+            <option>storm blue, slate, and silver light</option>
+            <option>golden meadow green and floral accents</option>
+            <option>polar white, navy, and aurora mint</option>
+            <option>burnt orange, copper, and canyon shadow</option>
+            <option>deep ocean indigo with glowing turquoise</option>
+            <option>soft sunrise peach and reflective blue</option>
+            <option>forest emerald, bark brown, and sunlit gold</option>
+            <option>arctic cyan, icy lavender, and frost white</option>
+            <option>volcanic black, ember orange, and ash gray</option>
+            <option>earthy neutrals with jewel-toned wildlife accents</option>
+            <option>celestial blue, gold, and luminous white</option>
+          </select>
+          <input type="text" id="paletteCustom" placeholder="Custom color palette" />
+        </div>
+
+        <div class="field">
+          <label for="styleFinish">Style Finish</label>
+          <select id="styleFinish">
+            <option>ultra-detailed fantasy realism</option>
+            <option>photoreal wildlife art</option>
+            <option>polished digital painting</option>
+            <option>cinematic environmental illustration</option>
+            <option>high-end nature concept art</option>
+            <option>storybook fantasy realism</option>
+            <option>fine-art wildlife poster style</option>
+            <option>documentary realism with magical polish</option>
+            <option>epic eco-fantasy visual storytelling</option>
+            <option>premium collectible artwork finish</option>
+            <option>museum-quality nature realism</option>
+            <option>luxury editorial wildlife illustration</option>
+            <option>hyper-detailed digital matte painting</option>
+            <option>glossy cinematic poster realism</option>
+            <option>soft painterly realism</option>
+            <option>high-resolution fantasy wildlife render</option>
+            <option>natural history illustration with grandeur</option>
+            <option>immersive AAA concept art style</option>
+            <option>elevated fine-art conservation poster finish</option>
+            <option>dramatic storybook cinematic polish</option>
+            <option>surreal realism with premium textures</option>
+            <option>richly layered environmental fantasy art</option>
+            <option>modern wildlife gallery print style</option>
+            <option>luminous eco-myth illustration</option>
+            <option>photographic realism with painterly glow</option>
+            <option>ornate fantasy nature tableau finish</option>
+            <option>high-detail collectible card art aesthetic</option>
+            <option>epic landscape wildlife matte illustration</option>
+            <option>premium adventure-book cover art</option>
+            <option>gallery-level polished digital realism</option>
+          </select>
+          <input type="text" id="styleFinishCustom" placeholder="Custom style finish" />
+        </div>
+
+        <div class="field">
+          <label for="motionStyle">Motion Style</label>
+          <select id="motionStyle">
+            <option>slow natural wildlife motion</option>
+            <option>gentle atmospheric drift</option>
+            <option>cinematic dramatic movement</option>
+            <option>graceful documentary motion</option>
+            <option>slow-motion majestic movement</option>
+            <option>immersive environmental animation</option>
+            <option>elegant floating motion</option>
+            <option>high-tension predator movement</option>
+            <option>serene reflective motion</option>
+            <option>symbolic fantasy motion</option>
+            <option>controlled biome transition motion</option>
+            <option>epic mythic motion</option>
+            <option>underwater gliding motion</option>
+            <option>wind-swept environmental motion</option>
+            <option>steady cinematic reveal</option>
+            <option>subtle living-world motion</option>
+            <option>layered parallax movement</option>
+            <option>slow magical transformation</option>
+            <option>soft drifting particles and mist</option>
+            <option>animated water and foliage motion</option>
+            <option>quiet observational motion</option>
+            <option>grand sweeping motion</option>
+            <option>hovering dreamlike motion</option>
+            <option>pulse-like elemental motion</option>
+            <option>rhythmic nature movement</option>
+            <option>calm gliding cinematic motion</option>
+            <option>heroic reveal motion</option>
+            <option>smooth habitat-based motion</option>
+            <option>organic ecosystem motion</option>
+            <option>richly layered cinematic motion</option>
+          </select>
+          <input type="text" id="motionStyleCustom" placeholder="Custom motion style" />
+        </div>
+
+        <div class="field">
+          <label for="cameraMovement">Camera Movement</label>
+          <select id="cameraMovement">
+            <option>slow push-in</option>
+            <option>gentle dolly forward</option>
+            <option>cinematic tracking shot</option>
+            <option>slow pan across the habitat</option>
+            <option>floating crane shot</option>
+            <option>orbital reveal around the subject</option>
+            <option>low-angle forward glide</option>
+            <option>subtle handheld documentary feel</option>
+            <option>locked-off cinematic frame</option>
+            <option>wide establishing sweep</option>
+            <option>slow tilt upward</option>
+            <option>descending aerial reveal</option>
+            <option>side-to-side drift</option>
+            <option>smooth underwater follow shot</option>
+            <option>over-under split-shot drift</option>
+            <option>hero subject center push</option>
+            <option>parallax foreground slide</option>
+            <option>steady zoom-in reveal</option>
+            <option>gliding shoreline pass</option>
+            <option>elevated overhead move</option>
+            <option>slow pull-back</option>
+            <option>circular environmental sweep</option>
+            <option>quiet observational tripod shot</option>
+            <option>cinematic rise above the landscape</option>
+            <option>tracking alongside the animal</option>
+            <option>immersive first-person glide</option>
+            <option>vertical reveal through foliage</option>
+            <option>smooth canyon fly-through</option>
+            <option>slow reef drift</option>
+            <option>majestic panoramic move</option>
+          </select>
+          <input type="text" id="cameraMovementCustom" placeholder="Custom camera movement" />
+        </div>
+
+        <div class="field">
+          <label for="pace">Pace</label>
+          <select id="pace">
+            <option>slow and cinematic</option>
+            <option>gentle and immersive</option>
+            <option>calm and observational</option>
+            <option>majestic and deliberate</option>
+            <option>dramatic and suspenseful</option>
+            <option>smooth and graceful</option>
+            <option>steady and premium</option>
+            <option>ethereal and dreamlike</option>
+            <option>quiet and reverent</option>
+            <option>epic and unfolding</option>
+            <option>soft and meditative</option>
+            <option>natural and documentary-like</option>
+            <option>elevated and emotional</option>
+            <option>measured and elegant</option>
+            <option>tense and focused</option>
+            <option>slow-burn cinematic</option>
+            <option>wide and expansive</option>
+            <option>peaceful and fluid</option>
+            <option>grand and atmospheric</option>
+            <option>subtle and refined</option>
+            <option>mysterious and unhurried</option>
+            <option>heroic and polished</option>
+            <option>flowing and seamless</option>
+            <option>tranquil and luminous</option>
+            <option>immersive and layered</option>
+            <option>rich and sweeping</option>
+            <option>balanced and elegant</option>
+            <option>poetic and visual</option>
+            <option>cinematic and high-end</option>
+            <option>natural and visually rich</option>
+          </select>
+          <input type="text" id="paceCustom" placeholder="Custom pace" />
+        </div>
+
+        <div class="field">
+          <label for="shotDuration">Shot Duration</label>
+          <select id="shotDuration">
+            <option>5 seconds</option>
+            <option>6 seconds</option>
+            <option>7 seconds</option>
+            <option>8 seconds</option>
+            <option>9 seconds</option>
+            <option>10 seconds</option>
+            <option>11 seconds</option>
+            <option>12 seconds</option>
+            <option>13 seconds</option>
+            <option>14 seconds</option>
+            <option>15 seconds</option>
+            <option>16 seconds</option>
+            <option>17 seconds</option>
+            <option>18 seconds</option>
+            <option>19 seconds</option>
+            <option>20 seconds</option>
+            <option>21 seconds</option>
+            <option>22 seconds</option>
+            <option>23 seconds</option>
+            <option>24 seconds</option>
+            <option>25 seconds</option>
+            <option>26 seconds</option>
+            <option>27 seconds</option>
+            <option>28 seconds</option>
+            <option>29 seconds</option>
+            <option>30 seconds</option>
+            <option>35 seconds</option>
+            <option>40 seconds</option>
+            <option>45 seconds</option>
+            <option>60 seconds</option>
+          </select>
+          <input type="text" id="shotDurationCustom" placeholder="Custom shot duration" />
+        </div>
+
+        <div class="field">
+          <label for="endingBeat">Ending Beat</label>
+          <select id="endingBeat">
+            <option>linger on the subject in cinematic stillness</option>
+            <option>end on a glowing wide environmental shot</option>
+            <option>finish with the animal looking into camera</option>
+            <option>resolve into drifting mist and soft light</option>
+            <option>end with a majestic silhouette against the horizon</option>
+            <option>hold on rippling reflections</option>
+            <option>finish on a powerful predator pause</option>
+            <option>end with birds crossing the light</option>
+            <option>resolve into a calm panoramic landscape</option>
+            <option>finish with a slow pull-back revealing the full habitat</option>
+            <option>end on aurora or celestial glow</option>
+            <option>finish with a seamless biome transition</option>
+            <option>hold on underwater stillness and light rays</option>
+            <option>end with the waterfall and surrounding wildlife in motion</option>
+            <option>finish on a poetic sunset reflection</option>
+            <option>resolve into symbolic environmental unity</option>
+            <option>end with drifting pollen and quiet atmosphere</option>
+            <option>finish on a heroic mythic reveal</option>
+            <option>hold on the vastness of the landscape</option>
+            <option>end with a serene over-under waterline frame</option>
+            <option>resolve into soft fading light</option>
+            <option>end with the subject disappearing into habitat</option>
+            <option>finish on floating particles and soundless wonder</option>
+            <option>hold a premium poster-like final frame</option>
+            <option>end on a wide conservation-style Earth shot</option>
+            <option>finish with icy water shimmer and horizon glow</option>
+            <option>resolve with a final atmospheric breeze</option>
+            <option>end on an intense eye-level animal stare</option>
+            <option>finish with slow environmental drift</option>
+            <option>hold on a breathtaking cinematic tableau</option>
+          </select>
+          <input type="text" id="endingBeatCustom" placeholder="Custom ending beat" />
+        </div>
+
+        <div class="field">
+          <label for="extraDirectives">Extra Directives</label>
+          <textarea id="extraDirectives" placeholder="Example: ultra-sharp detail, no text, realistic anatomy, premium nature documentary style, seamless camera move, highly immersive, clean composition"></textarea>
+        </div>
+
+      </div>
+
+      <div class="controls">
+        <button class="btn-main" onclick="generateImagePrompt()">Generate Image Prompt</button>
+        <button class="btn-purple" onclick="generateVideoPrompt()">Generate Video Prompt</button>
+        <button class="btn-blue" onclick="copyImagePrompt()">Copy Prompt</button>
+        <button class="btn-alt" onclick="copyVideoPrompt()">Copy Video Prompt</button>
+        <button class="btn-gold" onclick="randomizeFields()">Randomizer</button>
+        <button class="btn-danger" onclick="clearAllFields()">Clear All</button>
+      </div>
+
+      <div class="pill-row">
+        <span class="pill">Image Prompt</span>
+        <span class="pill">Video Prompt</span>
+        <span class="pill">Wildlife</span>
+        <span class="pill">Biomes</span>
+        <span class="pill">Fantasy Realism</span>
+        <span class="pill">Environmental Storytelling</span>
+      </div>
+    </div>
+
+    <!-- 9. Output Area -->
+    <div class="card">
+      <h2>Output Area</h2>
+      <p class="small">Generate either prompt, then copy the one you want to use.</p>
+      <div class="output-grid">
+        <div>
+          <h3>Image Prompt Output</h3>
+          <textarea id="imageOutput" class="output-box" placeholder="Your finished image prompt will appear here..."></textarea>
+        </div>
+        <div>
+          <h3>Video Prompt Output</h3>
+          <textarea id="videoOutput" class="output-box" placeholder="Your finished video prompt will appear here..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Footer -->
+    <div class="footer">
+      All rights reserved by GlamorousGrammyGlowUp
+    </div>
+  </div>
+
+  <script>
+    function getValue(id){
+      return document.getElementById(id).value.trim();
+    }
+
+    function getMultiValues(id){
+      const select = document.getElementById(id);
+      return Array.from(select.selectedOptions).map(o => o.value).filter(Boolean);
+    }
+
+    function mergeValue(selectId, customId){
+      const base = getValue(selectId);
+      const custom = getValue(customId);
+      if(base && custom) return base + ", " + custom;
+      return custom || base;
+    }
+
+    function mergeMulti(selectId, customId){
+      const selected = getMultiValues(selectId);
+      const custom = getValue(customId)
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+      return [...selected, ...custom].join(', ');
+    }
+
+    function collectPromptData(){
+      return {
+        sceneType: mergeValue('sceneType','sceneTypeCustom'),
+        mainSubject: mergeValue('mainSubject','mainSubjectCustom'),
+        primaryBiome: mergeValue('primaryBiome','primaryBiomeCustom'),
+        supportingWildlife: mergeMulti('supportingWildlife','supportingWildlifeCustom'),
+        foreground: mergeValue('foreground','foregroundCustom'),
+        midground: mergeValue('midground','midgroundCustom'),
+        background: mergeValue('background','backgroundCustom'),
+        lighting: mergeMulti('lighting','lightingCustom'),
+        mood: mergeValue('mood','moodCustom'),
+        composition: mergeValue('composition','compositionCustom'),
+        textures: mergeMulti('textures','texturesCustom'),
+        palette: mergeValue('palette','paletteCustom'),
+        styleFinish: mergeValue('styleFinish','styleFinishCustom'),
+        motionStyle: mergeValue('motionStyle','motionStyleCustom'),
+        cameraMovement: mergeValue('cameraMovement','cameraMovementCustom'),
+        pace: mergeValue('pace','paceCustom'),
+        shotDuration: mergeValue('shotDuration','shotDurationCustom'),
+        endingBeat: mergeValue('endingBeat','endingBeatCustom'),
+        extraDirectives: getValue('extraDirectives')
+      };
+    }
+
+    function generateImagePrompt(){
+      const d = collectPromptData();
+      const prompt = `Create an ${d.styleFinish} ${d.sceneType} featuring ${d.mainSubject} in ${d.primaryBiome}, surrounded by ${d.supportingWildlife || 'carefully chosen supporting wildlife'}.
+Include ${d.foreground} in the foreground, ${d.midground} in the midground, and ${d.background} in the background.
+Use ${d.lighting || 'cinematic natural lighting'} to create a ${d.mood} atmosphere.
+Compose the image with ${d.composition}, emphasizing strong depth, layered environmental storytelling, and a premium polished finish.
+Highlight detailed textures such as ${d.textures || 'wet fur, reflective water, moss, feathers, foliage, and atmospheric mist'}.
+Use a color palette of ${d.palette}.
+The final image should feel majestic, polished, cinematic, biodiverse, and visually rich, blending wildlife realism with fantasy beauty and environmental storytelling.
+${d.extraDirectives ? 'Additional directives: ' + d.extraDirectives + '.' : ''}`;
+
+      document.getElementById('imageOutput').value = prompt;
+    }
+
+    function generateVideoPrompt(){
+      const d = collectPromptData();
+      const prompt = `Create a ${d.shotDuration} ${d.styleFinish} wildlife video scene featuring ${d.mainSubject} in ${d.primaryBiome}, surrounded by ${d.supportingWildlife || 'carefully chosen supporting wildlife'}.
+Show ${d.foreground} in the foreground, ${d.midground} in the midground, and ${d.background} in the background.
+Use ${d.lighting || 'cinematic natural lighting'} to create a ${d.mood} atmosphere.
+Compose the video with ${d.composition}, emphasizing strong depth, layered environmental storytelling, and a premium cinematic finish.
+Highlight detailed textures such as ${d.textures || 'wet fur, reflective water, moss, feathers, foliage, and atmospheric mist'}.
+Use a color palette of ${d.palette}.
+Motion style: ${d.motionStyle}. Camera movement: ${d.cameraMovement}. Pace: ${d.pace}.
+Include realistic environmental motion such as moving water, drifting mist, swaying plants, floating particles, subtle wildlife movement, and natural habitat behavior.
+The final video should feel majestic, polished, cinematic, biodiverse, and visually rich, blending wildlife realism with fantasy beauty and environmental storytelling.
+End the scene by ${d.endingBeat}.
+${d.extraDirectives ? 'Additional directives: ' + d.extraDirectives + '.' : ''}`;
+
+      document.getElementById('videoOutput').value = prompt;
+    }
+
+    function copyTextFrom(id){
+      const out = document.getElementById(id);
+      out.select();
+      out.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+    }
+
+    function copyImagePrompt(){
+      copyTextFrom('imageOutput');
+    }
+
+    function copyVideoPrompt(){
+      copyTextFrom('videoOutput');
+    }
+
+    function clearAllFields(){
+      document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+      document.querySelectorAll('select').forEach(select => {
+        if(select.multiple){
+          Array.from(select.options).forEach(opt => opt.selected = false);
+        } else {
+          select.selectedIndex = 0;
+        }
+      });
+      document.getElementById('imageOutput').value = '';
+      document.getElementById('videoOutput').value = '';
+    }
+
+    function randomChoice(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randomMultiSelect(id, min=2, max=4){
+      const select = document.getElementById(id);
+      const options = Array.from(select.options);
+      options.forEach(opt => opt.selected = false);
+      const count = Math.floor(Math.random() * (max - min + 1)) + min;
+      const shuffled = [...options].sort(() => 0.5 - Math.random()).slice(0, count);
+      shuffled.forEach(opt => opt.selected = true);
+    }
+
+    function randomizeFields(){
+      const singles = {
+        sceneType: Array.from({length: document.getElementById('sceneType').options.length}, (_, i) => i),
+        mainSubject: Array.from({length: document.getElementById('mainSubject').options.length}, (_, i) => i),
+        primaryBiome: Array.from({length: document.getElementById('primaryBiome').options.length}, (_, i) => i),
+        foreground: Array.from({length: document.getElementById('foreground').options.length}, (_, i) => i),
+        midground: Array.from({length: document.getElementById('midground').options.length}, (_, i) => i),
+        background: Array.from({length: document.getElementById('background').options.length}, (_, i) => i),
+        mood: Array.from({length: document.getElementById('mood').options.length}, (_, i) => i),
+        composition: Array.from({length: document.getElementById('composition').options.length}, (_, i) => i),
+        palette: Array.from({length: document.getElementById('palette').options.length}, (_, i) => i),
+        styleFinish: Array.from({length: document.getElementById('styleFinish').options.length}, (_, i) => i),
+        motionStyle: Array.from({length: document.getElementById('motionStyle').options.length}, (_, i) => i),
+        cameraMovement: Array.from({length: document.getElementById('cameraMovement').options.length}, (_, i) => i),
+        pace: Array.from({length: document.getElementById('pace').options.length}, (_, i) => i),
+        shotDuration: Array.from({length: document.getElementById('shotDuration').options.length}, (_, i) => i),
+        endingBeat: Array.from({length: document.getElementById('endingBeat').options.length}, (_, i) => i)
+      };
+
+      Object.keys(singles).forEach(id => {
+        const select = document.getElementById(id);
+        select.selectedIndex = randomChoice(singles[id]);
+      });
+
+      randomMultiSelect('supportingWildlife', 2, 5);
+      randomMultiSelect('lighting', 2, 4);
+      randomMultiSelect('textures', 3, 5);
+
+      generateImagePrompt();
+      generateVideoPrompt();
+    }
+
+    function setSelectByText(id, text){
+      const select = document.getElementById(id);
+      Array.from(select.options).forEach((opt, i) => {
+        if(opt.value === text) select.selectedIndex = i;
+      });
+    }
+
+    function setMultiByTexts(id, texts){
+      const select = document.getElementById(id);
+      Array.from(select.options).forEach(opt => {
+        opt.selected = texts.includes(opt.value);
+      });
+    }
+
+    function applyPreset(name){
+      clearAllFields();
+
+      const presets = {
+        rainforestPredator: {
+          sceneType:'cinematic wildlife scene',
+          mainSubject:'black panther',
+          primaryBiome:'rainforest',
+          supporting:['macaws','monkeys'],
+          foreground:'moss-covered branch',
+          midground:'animal moving toward the viewer',
+          background:'misty jungle waterfall',
+          lighting:['golden hour sunlight','volumetric jungle rays','backlit feathers and fur'],
+          mood:'dramatic and immersive',
+          composition:'close-up dramatic perspective',
+          textures:['wet fur detail','mossy bark','dense foliage','mist and spray'],
+          palette:'emerald green, deep black, scarlet red, and gold',
+          style:'ultra-detailed fantasy realism',
+          motionStyle:'high-tension predator movement',
+          cameraMovement:'low-angle forward glide',
+          pace:'dramatic and suspenseful',
+          shotDuration:'10 seconds',
+          endingBeat:'finish on a powerful predator pause',
+          extra:'intense gaze, dynamic depth, cinematic tension, rich tropical atmosphere, natural breathing, subtle branch movement, drifting mist'
+        },
+        jungleWaterfall: {
+          sceneType:'photoreal nature illustration',
+          mainSubject:'jaguar',
+          primaryBiome:'jungle waterfall basin',
+          supporting:['butterflies','fish','eagle'],
+          foreground:'shoreline rocks and roots',
+          midground:'waterfall pouring into a calm basin',
+          background:'cloud-wrapped cliffs',
+          lighting:['mist-filtered light','golden hour sunlight'],
+          mood:'tranquil natural grandeur',
+          composition:'balanced fine-art nature composition',
+          textures:['reflective water','weathered rock','dense foliage','wet fur detail'],
+          palette:'lush green, aqua water, stone gray, and warm amber',
+          style:'photoreal wildlife art',
+          motionStyle:'graceful documentary motion',
+          cameraMovement:'gentle dolly forward',
+          pace:'calm and observational',
+          shotDuration:'12 seconds',
+          endingBeat:'finish with a slow pull-back revealing the full habitat',
+          extra:'serene wilderness mood, elegant realism, untouched nature, moving waterfall, drifting butterflies, rippling reflections'
+        },
+        sunsetWetland: {
+          sceneType:'cinematic wildlife scene',
+          mainSubject:'crane',
+          primaryBiome:'wetland marsh',
+          supporting:['ducks'],
+          foreground:'reflective shallow water',
+          midground:'animals gathered around the habitat',
+          background:'sunset marsh tree line',
+          lighting:['sunset glow','mist-filtered light'],
+          mood:'peaceful and meditative',
+          composition:'wide landscape framing',
+          textures:['soft bird plumage','reflective water','mist and spray'],
+          palette:'orange, peach, gold, and soft brown',
+          style:'fine-art wildlife poster style',
+          motionStyle:'serene reflective motion',
+          cameraMovement:'slow pan across the habitat',
+          pace:'soft and meditative',
+          shotDuration:'10 seconds',
+          endingBeat:'finish on a poetic sunset reflection',
+          extra:'gentle water ripples, subtle bird head movement, floating mist, warm sky glow'
+        },
+        planetWildlife: {
+          sceneType:'surreal symbolic wildlife collage',
+          mainSubject:'Earth as symbolic focal point',
+          primaryBiome:'planetary wildlife collage',
+          supporting:['wolf','elephant','lion','sea turtle','polar bears','butterflies'],
+          foreground:'flowered riverbank',
+          midground:'symbolic wildlife orbiting Earth',
+          background:'glowing sky and aurora',
+          lighting:['celestial glow','golden hour sunlight'],
+          mood:'mystical and symbolic',
+          composition:'centered symbolic composition',
+          textures:['reflective water','dense foliage','icy surfaces','coral texture'],
+          palette:'vivid multi-biome spectrum',
+          style:'epic eco-fantasy visual storytelling',
+          motionStyle:'symbolic fantasy motion',
+          cameraMovement:'orbital reveal around the subject',
+          pace:'epic and unfolding',
+          shotDuration:'15 seconds',
+          endingBeat:'resolve into symbolic environmental unity',
+          extra:'biodiversity theme, environmental unity, inspiring conservation artwork, slow planetary glow, elegant wildlife motion'
+        },
+        ecosystemJars: {
+          sceneType:'environmental fantasy artwork',
+          mainSubject:'Earth as symbolic focal point',
+          primaryBiome:'mixed ecosystems',
+          supporting:['jaguar','octopus','eagle'],
+          foreground:'glass jars on a natural ledge',
+          midground:'animals gathered around the habitat',
+          background:'misty cliff edge',
+          lighting:['celestial glow','golden hour sunlight'],
+          mood:'dreamlike and biodiverse',
+          composition:'vertical poster framing',
+          textures:['glass clarity','coral texture','rippling sand','dense foliage'],
+          palette:'soft natural documentary tones with fantasy polish',
+          style:'polished digital painting',
+          motionStyle:'slow magical transformation',
+          cameraMovement:'slow push-in',
+          pace:'ethereal and dreamlike',
+          shotDuration:'12 seconds',
+          endingBeat:'hold a premium poster-like final frame',
+          extra:'three miniature worlds in jars, magical collector display, surreal ecosystem contrast, glowing reflections, subtle internal jar movement'
+        },
+        splitWetland: {
+          sceneType:'split-view ecosystem scene',
+          mainSubject:'otter',
+          primaryBiome:'wetland marsh',
+          supporting:['heron','turtle','fish','frog'],
+          foreground:'wet grasses and reeds',
+          midground:'otter swimming beneath the surface',
+          background:'sunset marsh tree line',
+          lighting:['sunrise glow','underwater sunbeams'],
+          mood:'serene and reflective',
+          composition:'split above-and-below water cross-section',
+          textures:['reflective water','soft bird plumage','weathered rock','mist and spray'],
+          palette:'earth tones, forest green, sky blue, and cream',
+          style:'documentary realism with magical polish',
+          motionStyle:'underwater gliding motion',
+          cameraMovement:'over-under split-shot drift',
+          pace:'peaceful and fluid',
+          shotDuration:'12 seconds',
+          endingBeat:'end with a serene over-under waterline frame',
+          extra:'clean split waterline, educational wildlife storytelling, warm biodiverse habitat, fish movement, drifting particles, soft current'
+        },
+        fourBiomes: {
+          sceneType:'four-panel biome artwork',
+          mainSubject:'jaguar',
+          primaryBiome:'mixed ecosystems',
+          supporting:['camel','deer','polar bears','eagle'],
+          foreground:'flowered riverbank',
+          midground:'animals gathered around the habitat',
+          background:'distant mountains',
+          lighting:['golden hour sunlight','soft Arctic light'],
+          mood:'dreamlike and biodiverse',
+          composition:'multi-panel layout',
+          textures:['dense foliage','rippling sand','icy surfaces','reflective water'],
+          palette:'vivid multi-biome spectrum',
+          style:'premium collectible artwork finish',
+          motionStyle:'controlled biome transition motion',
+          cameraMovement:'majestic panoramic move',
+          pace:'flowing and seamless',
+          shotDuration:'15 seconds',
+          endingBeat:'finish with a seamless biome transition',
+          extra:'distinct panel transitions, tropical to desert to alpine to Arctic, connected motion between each biome'
+        },
+        panoramaBiomes: {
+          sceneType:'multi-biome panorama',
+          mainSubject:'jaguar',
+          primaryBiome:'mixed ecosystems',
+          supporting:['toucan','camel','deer','whale','polar bears'],
+          foreground:'coral and reef edge',
+          midground:'camel caravan crossing warm dunes',
+          background:'towering glacier walls',
+          lighting:['golden hour sunlight','underwater sunbeams','soft Arctic light'],
+          mood:'epic and mythic',
+          composition:'panoramic ecosystem blend',
+          textures:['coral texture','dense foliage','rippling sand','icy surfaces','reflective water'],
+          palette:'vivid multi-biome spectrum',
+          style:'high-end nature concept art',
+          motionStyle:'richly layered cinematic motion',
+          cameraMovement:'wide establishing sweep',
+          pace:'grand and atmospheric',
+          shotDuration:'18 seconds',
+          endingBeat:'hold on a breathtaking cinematic tableau',
+          extra:'seamless transitions between rainforest, desert, ocean, wetland, and Arctic habitats, premium reveal pacing'
+        },
+        elementalGuardian: {
+          sceneType:'mythic nature portrait',
+          mainSubject:'elemental nature guardian',
+          primaryBiome:'cosmic environmental realm',
+          supporting:['polar bears','sea turtle','fox','macaws'],
+          foreground:'misty cliff edge',
+          midground:'animals gathered around the habitat',
+          background:'cosmic night sky',
+          lighting:['celestial glow','high-contrast dramatic light'],
+          mood:'epic and mythic',
+          composition:'vertical poster framing',
+          textures:['icy surfaces','coral texture','rippling sand','mossy bark','mist and spray'],
+          palette:'cosmic navy, aurora green, icy white, and ember orange',
+          style:'epic eco-fantasy visual storytelling',
+          motionStyle:'pulse-like elemental motion',
+          cameraMovement:'cinematic rise above the landscape',
+          pace:'heroic and polished',
+          shotDuration:'15 seconds',
+          endingBeat:'finish on a heroic mythic reveal',
+          extra:'humanoid form made from water, earth, moss, and ice, divine environmental symbolism, flowing elemental motion'
+        },
+        arcticSplit: {
+          sceneType:'split-view ecosystem scene',
+          mainSubject:'polar bear',
+          primaryBiome:'Arctic sea ice',
+          supporting:['whale','seals','fish'],
+          foreground:'floating sea ice',
+          midground:'whale gliding underwater',
+          background:'open ocean horizon',
+          lighting:['soft Arctic light','underwater sunbeams','sunrise glow'],
+          mood:'majestic and awe-filled',
+          composition:'split above-and-below water cross-section',
+          textures:['icy surfaces','reflective water','mist and spray'],
+          palette:'icy blue, white, silver, and pale gold',
+          style:'cinematic environmental illustration',
+          motionStyle:'slow natural wildlife motion',
+          cameraMovement:'slow pull-back',
+          pace:'majestic and deliberate',
+          shotDuration:'12 seconds',
+          endingBeat:'finish with icy water shimmer and horizon glow',
+          extra:'clean Arctic atmosphere, majestic wildlife contrast between above and below water, drifting ice, soft underwater rays'
+        }
+      };
+
+      const p = presets[name];
+      if(!p) return;
+
+      setSelectByText('sceneType', p.sceneType);
+      setSelectByText('mainSubject', p.mainSubject);
+      setSelectByText('primaryBiome', p.primaryBiome);
+      setMultiByTexts('supportingWildlife', p.supporting);
+      setSelectByText('foreground', p.foreground);
+      setSelectByText('midground', p.midground);
+      setSelectByText('background', p.background);
+      setMultiByTexts('lighting', p.lighting);
+      setSelectByText('mood', p.mood);
+      setSelectByText('composition', p.composition);
+      setMultiByTexts('textures', p.textures);
+      setSelectByText('palette', p.palette);
+      setSelectByText('styleFinish', p.style);
+      setSelectByText('motionStyle', p.motionStyle);
+      setSelectByText('cameraMovement', p.cameraMovement);
+      setSelectByText('pace', p.pace);
+      setSelectByText('shotDuration', p.shotDuration);
+      setSelectByText('endingBeat', p.endingBeat);
+      document.getElementById('extraDirectives').value = p.extra;
+
+      generateImagePrompt();
+      generateVideoPrompt();
+    }
+  </script>
+</body>
+</html>
